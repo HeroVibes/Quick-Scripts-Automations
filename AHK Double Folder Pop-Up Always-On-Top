@@ -1,0 +1,53 @@
+; ============================================================
+;  DUAL POP-UP: WORKSPACE & DOWNLOADS (Shift + F23)
+; ============================================================
+
+global dualWorkspaceHWND := 0
+global dualDownloadsHWND := 0
+
++F23:: {
+    global dualWorkspaceHWND, dualDownloadsHWND
+    
+    ; Check if either of our special dual-windows are open. If so, close them both.
+    if ((dualWorkspaceHWND != 0 and WinExist("ahk_id " dualWorkspaceHWND)) or (dualDownloadsHWND != 0 and WinExist("ahk_id " dualDownloadsHWND))) {
+        
+        if WinExist("ahk_id " dualWorkspaceHWND) {
+            WinClose("ahk_id " dualWorkspaceHWND)
+        }
+        if WinExist("ahk_id " dualDownloadsHWND) {
+            WinClose("ahk_id " dualDownloadsHWND)
+        }
+        
+        dualWorkspaceHWND := 0
+        dualDownloadsHWND := 0
+        return
+    }
+    
+    ; 1. OPEN AND CONFIGURE WORKSPACE (BOTTOM LEFT)
+    Run("C:\Users\Hero\Workspace")
+    WinWaitActive("Workspace ahk_class CabinetWClass")
+    
+    dualWorkspaceHWND := WinGetID("A")
+    WinSetAlwaysOnTop(1, "ahk_id " dualWorkspaceHWND)
+    
+    ; 2. OPEN AND CONFIGURE DOWNLOADS (BOTTOM RIGHT)
+    Run("C:\Users\" A_UserName "\Downloads")
+    WinWaitActive("Downloads ahk_class CabinetWClass")
+    
+    dualDownloadsHWND := WinGetID("A")
+    WinSetAlwaysOnTop(1, "ahk_id " dualDownloadsHWND)
+    
+    ; 3. POSITION BOTH WINDOWS
+    MonitorGetWorkArea(1, &WorkLeft, &WorkTop, &WorkRight, &WorkBottom)
+    
+    w := 1500
+    h := 1000
+    y := WorkBottom - h ; Both share the same bottom elevation
+    
+    ; Move Workspace to the far Left
+    WinMove(WorkLeft, y, w, h, "ahk_id " dualWorkspaceHWND)
+    
+    ; Move Downloads to the far Right
+    xRight := WorkRight - w
+    WinMove(xRight, y, w, h, "ahk_id " dualDownloadsHWND)
+}
